@@ -3,7 +3,7 @@ import ApiError from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/AsyncHandler.js";
 import { User } from "../models/user.model.js";
 
-const authMiddleware = asyncHandler(async (req, res, next) => {
+const authMiddleware = asyncHandler(async (req, _, next) => {
     const token =
         req.cookies?.accessToken ||
         req.header("Authorization")?.replace("Bearer ", "");
@@ -23,7 +23,7 @@ const authMiddleware = asyncHandler(async (req, res, next) => {
         throw new ApiError(401, "Invalid or expired access token");
     }
 
-    const user = await User.findById(decodedToken?._id)
+    const user = await User.findById(decodedToken?.id)
         .select("-password -refreshToken");
 
     if (!user) {
